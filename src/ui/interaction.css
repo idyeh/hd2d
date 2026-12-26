@@ -1,0 +1,470 @@
+/* Use the village HUD palette here, keeping the developer tools independent. */
+@font-face {
+  font-family: 'Elmbrook Han';
+  src: url('./fonts/inspector-han.woff2') format('woff2');
+  font-display: swap;
+  unicode-range: U+2190-2193, U+2265, U+4E00-9FFF, U+FF0C;
+}
+
+.interaction-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.hud:has(.dev-inspector, .inspect-tools) :is(.hud-left, .banner) {
+  visibility: hidden;
+}
+.hud:has(.dev-inspector, .inspect-tools) :is(.dialogue, .settings) {
+  z-index: 4;
+}
+/* Keep the touch prompt below the player's feet on short inspector views. */
+@media (max-height: 580px) {
+  .hud.touch-on:has(.dev-inspector) .prompt {
+    bottom: min(158px, 33dvh);
+    padding: 4px 10px;
+    font-size: 16px;
+  }
+}
+@media (max-height: 580px) and (min-width: 600px) {
+  .hud.touch-on:has(.dev-inspector) .prompt { bottom: 21dvh; }
+}
+.inspect-tools > button:first-child {
+  margin-bottom: 12px;
+}
+.dev.dev-inspector {
+  --rule: rgba(217, 181, 106, 0.24);
+  --wash: rgba(217, 181, 106, 0.14);
+  padding: 9px 14px 11px;
+  font-family: 'Elmbrook Han', var(--font-ui);
+  background: var(--panel);
+  color: var(--ink);
+  text-shadow: var(--pixel-shadow);
+  border: 1px solid var(--edge);
+  border-left: 3px solid var(--gold);
+  border-radius: 4px;
+  box-shadow: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gold-dim) transparent;
+}
+.dev-inspector :is(h2, h3) {
+  color: var(--gold);
+}
+.dev-inspector .dev-btn {
+  color: var(--ink);
+  border-color: var(--edge);
+  background: rgba(217, 181, 106, 0.06);
+  text-shadow: var(--pixel-shadow);
+}
+.dev-inspector .dev-btn:enabled:hover {
+  background: var(--wash);
+  border-color: var(--gold);
+}
+.dev-inspector .dev-btn.on,
+.dev-inspector .dev-btn.on:enabled:hover {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--panel-solid);
+  text-shadow: none;
+}
+.dev-inspector .toggle input,
+.dev-inspector .dev-slider {
+  accent-color: var(--gold);
+}
+.dev-inspector :is(button, input, summary):focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.dev-inspector button:disabled,
+.inspect-examples:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.dev-inspector h2 {
+  margin-right: auto;
+  font-size: 15px;
+  letter-spacing: 0.12em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dev-inspector .pixel-icon {
+  vertical-align: middle;
+  margin-right: 7px;
+}
+.dev-inspector .inspect-lang {
+  flex: none;
+  width: 34px;
+  height: 26px;
+  margin-right: 4px;
+  padding: 0;
+}
+.dev-inspector .close {
+  flex: none;
+  font-family: inherit;
+  color: var(--ink-dim);
+  text-shadow: var(--pixel-shadow);
+}
+.dev-inspector .close:hover {
+  color: var(--ink);
+}
+.dev-inspector .inspect-tools-btn {
+  display: grid;
+  place-content: center;
+  filter: drop-shadow(var(--pixel-shadow));
+}
+.dev-inspector.is-mini {
+  width: fit-content;
+  max-width: calc(100vw - 32px);
+  padding: 5px 8px 5px 14px;
+}
+.dev-inspector.is-mini h2 {
+  margin-right: 12px;
+  font-size: 16px;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.inspect-subject {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 42px minmax(0, 1fr);
+  gap: 10px;
+  padding-top: 6px;
+}
+.inspect-portrait {
+  height: 48px;
+  display: grid;
+  place-items: center;
+  color: var(--gold);
+}
+.inspect-portrait img {
+  object-fit: contain;
+  width: 42px;
+  height: 48px;
+  image-rendering: pixelated;
+}
+.inspect-portrait svg {
+  width: 40px;
+}
+.inspect-name,
+.inspect-subhead,
+.inspect-turn,
+.inspect-experiment {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.inspect-name strong {
+  color: #fff3d0;
+  font-weight: 500;
+  font-size: 19px;
+  line-height: 1.15;
+}
+.inspect-name span {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 6px;
+  color: var(--gold);
+  font-size: 15px;
+}
+.inspect-name i {
+  width: 10px;
+  height: 10px;
+  background: currentColor;
+  clip-path: polygon(40% 0,60% 0,60% 20%,80% 20%,80% 40%,100% 40%,100% 60%,60% 60%,60% 100%,40% 100%,40% 60%,0 60%,0 40%,20% 40%,20% 20%,40% 20%);
+}
+.inspect-name [data-dir="right"] i { transform: rotate(90deg); }
+.inspect-name [data-dir="down"] i { transform: rotate(180deg); }
+.inspect-name [data-dir="left"] i { transform: rotate(-90deg); }
+.inspect-subject p {
+  margin: 4px 0 0;
+  line-height: 1.25;
+  color: var(--ink-dim);
+  font-size: 15px;
+  text-wrap: pretty;
+}
+.inspect-values {
+  display: grid;
+  grid-template-columns: 1.4fr 1.1fr 0.65fr;
+  margin: 10px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--rule);
+}
+.inspect-values dt {
+  color: var(--ink-dim);
+  font-size: 14px;
+}
+.inspect-values dd {
+  margin: 3px 0 0;
+  font-size: 18px;
+  white-space: nowrap;
+}
+.inspect-values small {
+  color: var(--ink-dim);
+}
+.inspect-values div:last-child dd {
+  color: var(--gold);
+}
+.dev-inspector nav {
+  margin-top: 10px;
+}
+.dev-inspector nav button::before {
+  content: '';
+  width: 6px;
+  height: 10px;
+  background: var(--gold);
+  clip-path: polygon(0 0, 33% 0, 33% 20%, 67% 20%, 67% 40%, 100% 40%, 100% 60%, 67% 60%, 67% 80%, 33% 80%, 33% 100%, 0 100%);
+}
+.dev-inspector nav .on::before {
+  transform: rotate(90deg);
+  background: currentColor;
+}
+.inspect-subhead {
+  margin: 10px 0 6px;
+}
+.inspect-subhead h3 {
+  margin: 0;
+}
+.dev-inspector .inspect-row,
+.inspect-rules button,
+.inspect-examples .inspect-subhead button {
+  font: inherit;
+  color: inherit;
+  text-shadow: inherit;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+.inspect-columns,
+.inspect-compare .inspect-row {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) 86px 40px 43px;
+  width: 100%;
+  gap: 4px;
+  padding: 5px 4px;
+  text-align: right;
+  font-size: 14px;
+}
+.inspect-columns {
+  color: var(--ink-dim);
+}
+.inspect-compare .inspect-row {
+  border-top: 1px solid var(--rule);
+  font-size: 15px;
+  line-height: 1.2;
+}
+.inspect-row span:first-child,
+.inspect-columns span:first-child {
+  text-align: left;
+}
+.inspect-row small {
+  display: block;
+  color: var(--ink-dim);
+  margin-top: 2px;
+  font-size: 13px;
+}
+.inspect-row[data-active="true"] {
+  box-shadow: inset 2px 0 var(--gold);
+  background: rgba(217, 181, 106, 0.08);
+}
+.inspect-row[data-reason="selected"] span {
+  color: #ffe099;
+}
+.inspect-row[data-reason="range"] span:nth-child(2),
+.inspect-row[data-reason="facing"] span:nth-child(3) {
+  color: #ffb39d;
+}
+.inspect-formula {
+  color: var(--ink-dim);
+  margin: 9px 0;
+  font-size: 15px;
+}
+.inspect-rules {
+  scroll-margin-bottom: 12px;
+  padding-top: 9px;
+  border-top: 1px solid var(--rule);
+}
+.inspect-rules summary {
+  cursor: pointer;
+  color: var(--gold);
+}
+.inspect-experiment {
+  margin: 8px 0;
+}
+.inspect-experiment > div {
+  flex: 1;
+}
+.inspect-compass {
+  flex: 0 0 36%;
+  margin: 0;
+  color: var(--ink-dim);
+  text-align: center;
+  font-size: 14px;
+}
+.inspect-compass svg {
+  display: block;
+  width: 84px;
+  margin: auto;
+}
+.inspect-rules label {
+  display: block;
+  margin: 12px 0;
+}
+.inspect-rules output {
+  float: right;
+}
+.inspect-rules input {
+  display: block;
+  margin: 6px 0 0;
+}
+.inspect-outcomes {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 3px 10px;
+  padding-top: 6px;
+  border-top: 1px solid var(--rule);
+}
+.inspect-outcomes span,
+.inspect-turn span {
+  color: var(--ink-dim);
+}
+.inspect-outcomes strong {
+  color: var(--ink);
+}
+.inspect-outcomes b {
+  color: #ffe099;
+}
+.inspect-outcomes small {
+  font-size: 16px;
+  text-align: right;
+}
+.inspect-outcomes button {
+  grid-area: 1 / 4 / 3 / 5;
+}
+.inspect-rules button,
+.inspect-examples .inspect-subhead button {
+  color: var(--gold);
+  padding: 3px;
+}
+.inspect-rules button:hover,
+.inspect-examples .inspect-subhead button:enabled:hover {
+  text-decoration: underline;
+}
+.inspect-examples {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.inspect-turn {
+  margin-top: 8px;
+}
+.inspect-turn span {
+  flex: 1;
+}
+.inspect-turn button {
+  width: 34px;
+  font-size: 16px;
+}
+
+/* Chinese characters use a 16px grid. Avoid synthetic bold or fractional
+   scaling on the small strokes. Numeric cells still inherit Pixelify Sans. */
+.dev-inspector:lang(zh) :is(h2, h3, strong, b, .dev-btn, .inspect-subject p, .inspect-name span,
+  .inspect-values dt, .inspect-columns, .inspect-row span:first-child, .inspect-row small,
+  .inspect-formula, .inspect-compass) {
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.25;
+}
+.dev-inspector:lang(zh) h2 {
+  letter-spacing: 2px;
+}
+.dev-inspector:lang(zh) :is(h2, .inspect-name strong) {
+  text-shadow: 1px 0 color-mix(in srgb, currentColor 55%, transparent), var(--pixel-shadow);
+}
+.dev-inspector:lang(zh) .inspect-name strong {
+  letter-spacing: 1px;
+}
+.dev-inspector:lang(zh) h3 {
+  letter-spacing: normal;
+}
+/* Reserve space for the joystick and fit the teaching example on laptops. */
+@media (min-width: 881px) {
+  .hud.touch-on .dev-inspector {
+    max-height: max(164px, calc(100dvh - 160px - max(24px, env(safe-area-inset-bottom))));
+  }
+}
+@media (min-width: 881px) and (max-height: 920px) {
+  .dev-inspector:has(.inspect-rules[open]) { padding-block: 8px 10px; }
+  .inspect-subhead { margin-block: 6px 4px; }
+  .inspect-columns, .inspect-compare .inspect-row { padding-block: 3px; }
+  .inspect-formula { margin-block: 5px; }
+}
+@media (min-width: 881px) and (max-height: 810px) {
+  .touch-on .dev-inspector:has(.inspect-rules[open]) {
+    & .inspect-portrait, & .inspect-name { display: none; }
+    & .inspect-subject { display: block; padding-block: 0; }
+    & .inspect-row, & .inspect-columns { padding-block: 2px; }
+    & .inspect-row span:first-child, & .inspect-row small { line-height: 18px; }
+    & .inspect-row small { margin-top: 0; }
+    & .inspect-subhead .toggle { padding-block: 0; }
+    & .inspect-subhead { margin-block: 4px 2px; }
+    & nav { margin-top: 5px; }
+    & nav .dev-btn { padding-block: 5px; }
+    & .inspect-formula { margin-block: 3px; }
+    & .inspect-rules label { margin-block: 4px; }
+    & .inspect-compass svg { width: 72px; }
+  }
+}
+@media (max-height: 820px) {
+  .inspect-rules { padding-top: 6px; }
+  .inspect-rules label { margin-block: 7px; }
+  .inspect-experiment { margin-block: 4px; }
+}
+@media (max-width: 880px) {
+  .dev.dev-inspector { max-height: 42dvh; }
+  .inspect-choices { scroll-margin-bottom: 6px; }
+  .inspect-examples .inspect-subhead { margin: 5px 0; }
+  .inspect-examples .dev-btn { padding-block: 5px; }
+  .inspect-turn { margin-top: 6px; }
+}
+@media (min-width: 761px) and (max-width: 880px) and (max-height: 510px) {
+  .dev.dev-inspector { max-height: max(140px, calc(100dvh - 184px)); }
+}
+@media (max-width: 760px) {
+  .dev.dev-inspector {
+    left: 10px;
+    top: 60px;
+    max-width: calc(100vw - 20px);
+    max-height: max(130px, calc(42dvh - 60px));
+    padding: 8px 12px 10px;
+  }
+  .dev-inspector:not(.is-mini) {
+    width: min(330px, calc(100vw - 20px));
+  }
+  .hud:has(.dev-inspector) .hud-btn {
+    padding: 8px;
+    font-size: 16px;
+    gap: 4px;
+  }
+  .inspect-subject { padding-top: 6px; gap: 6px; }
+  .inspect-values, .dev-inspector nav { margin-top: 7px; }
+  .inspect-columns, .inspect-compare .inspect-row {
+    grid-template-columns: minmax(0, 1fr) 84px 36px 40px;
+    font-size: 14px;
+    gap: 3px;
+  }
+  .dev-inspector nav button { padding-inline: 3px; }
+}
+@media (max-width: 760px) and (max-height: 700px) {
+  .dev.dev-inspector { padding-block: 6px 8px; }
+  .inspect-subject { padding-top: 3px; }
+  .inspect-subject p { margin-top: 2px; }
+  .inspect-values, .dev-inspector nav { margin-top: 5px; }
+}

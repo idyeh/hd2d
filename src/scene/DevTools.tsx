@@ -4,7 +4,7 @@ import { useEffect, useMemo } from 'react'
 import * as THREE from 'three'
 import { useFrame, useThree } from '@react-three/fiber'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
-import { useDev } from '../game/dev'
+import { focusGuides, useDev } from '../game/dev'
 import { runtime } from '../game/state'
 import { getBody, getColliders, placeBody } from '../game/world/collision'
 import { areaInteractables } from '../game/interactions'
@@ -13,6 +13,7 @@ import { sharedUniforms } from '../gfx/materialPatches'
 import { lightPool } from './Lamps'
 import { sunLight } from './Lighting'
 import { groundHeight } from './Props'
+import { InteractionOverlay } from './InteractionOverlay'
 import { useOwnedResources } from './useOwnedResources'
 
 function FreeCamera() {
@@ -124,7 +125,9 @@ function Colliders() {
       n++
     }
     for (const b of getColliders().bodies) ring(b.x, b.z, b.r, BODY)
-    for (const it of areaInteractables()) ring(it.pos.x, it.pos.z, it.reach, it.id === runtime.focusId ? FOCUS : REACH)
+    if (!focusGuides.all && !focusGuides.targetId) {
+      for (const it of areaInteractables()) ring(it.pos.x, it.pos.z, it.reach, it.id === runtime.focusId ? FOCUS : REACH)
+    }
     rings.geometry.setDrawRange(0, n * RING_SEGMENTS * 2)
     pos.needsUpdate = true
     col.needsUpdate = true
@@ -218,6 +221,7 @@ export function DevTools() {
   const open = useDev((s) => s.open)
   const freeCam = useDev((s) => s.freeCam)
   const colliders = useDev((s) => s.colliders)
+  const interactions = useDev((s) => s.interactions)
   const lights = useDev((s) => s.lights)
   const shadowFrustum = useDev((s) => s.shadowFrustum)
   const wireframe = useDev((s) => s.wireframe)
@@ -226,6 +230,7 @@ export function DevTools() {
     <>
       {freeCam && <FreeCamera />}
       {colliders && <Colliders />}
+      {interactions && <InteractionOverlay />}
       {lights && <LightOverlay />}
       {shadowFrustum && <ShadowFrustum />}
       {wireframe && <Wireframe />}
