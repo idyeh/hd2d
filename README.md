@@ -17,7 +17,7 @@ npm install
 npm run dev        # http://localhost:5173
 npm run build      # type-check + production bundle in dist/
 npm run preview    # serve the production bundle
-npm test           # combat lifecycle, rules, presentation events and retry regression checks
+npm test           # combat lifecycle, rules, presentation events, retries and interaction focus
 ```
 
 ## Controls
@@ -186,8 +186,10 @@ three.js scene as the village, 100 units away, and both stay resident:
 - Circle-vs-box collision with sub-stepping and sliding over a tile-bucketed box list
   (`src/game/world/collision.ts`); the bridge deck arches and characters follow its height.
 - NPCs: idle look-around, waypoint patrol, stop and face the player when blocked or spoken to.
-- Interactions pick the nearest target in front of the player; dialogue has a typewriter reveal,
-  multi-page lines and a pixel-art prompt balloon above the target.
+- Interactions consider targets within reach whose direction has a dot product of at least 0.2
+  with the player's facing direction. The lowest `distance - 0.5 × dot` wins. Ties go to the
+  first registered target. Dialogue has a typewriter reveal, multi-page lines and a pixel-art
+  prompt balloon above the target.
 
 ### 4. Browser optimisation
 - The whole ground is one baked texture and one draw call; houses are merged per material;
@@ -218,6 +220,7 @@ Press <kbd>`</kbd> (or <kbd>F2</kbd>, or Settings → *Developer tools*) to open
 | Freeze (P) / Step frame (.) | Stops the simulation clock: characters, NPC AI, water, grass, particles, lamp flicker and day/night transitions all halt while rendering continues. Step advances exactly one 60 Hz frame. |
 | Free camera (F) | Orbit camera: drag to orbit, right-drag to pan, wheel to zoom, double-click the ground to teleport the player. Shows how flat the sprite cards really are. |
 | Sprites face camera | Turns every billboard (trees, grass, characters, signpost) toward the free camera. |
+| Interaction inspector | The panel shows which way the player faces. A solid gold line leads from the player's feet to a pixel arrow inside the target brackets. The circle shows the target's reach. Open **Compare** to inspect other ranges, rejection reasons and scores. |
 | Colliders & reach | Collision boxes, character bodies and interaction ranges (the focused one in yellow). |
 | Light pool | All lantern sources and which ones currently hold a real point light. |
 | Shadow frustum | The sun's shadow camera as it follows the player. |
@@ -225,6 +228,14 @@ Press <kbd>`</kbd> (or <kbd>F2</kbd>, or Settings → *Developer tools*) to open
 | Post-processing | Switches bloom, depth of field and grading off to show the raw render. |
 | Time of day | A slider for scrubbing any moment between noon and night. |
 | Teleport / reset | Jump to landmarks (per area), enter or leave the cottage, reset NPC dialogue memory, reset the save. |
+
+To see why the closest target can lose, open **Interaction inspector** in Elmbrook and select
+**Examples → Angle wins**. The player stands closer to Elder Rowan but faces the well more
+directly. In **Compare**, select a target to pin its range or enable **All ranges**.
+Expand **Try different rules** and set **Facing weight** to zero. The preview switches to
+Rowan while the in-game prompt still points to the well. The sliders affect only the preview.
+**Examples → Return to start** takes you back to your original spot in the same area.
+Use the sliders icon to return to the developer tools, or **中** for Chinese inspector labels.
 
 Closing the panel restores normal play. Everything is driven by one simulation clock
 (`src/scene/GameClock.tsx`): animation code reads `runtime.dt` / `runtime.time` instead of the

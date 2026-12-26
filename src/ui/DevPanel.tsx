@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useDev, type DevState } from '../game/dev'
+import { InteractionInspector } from './InteractionInspector'
 import { useInventory } from '../game/inventory'
 import { useStory, type Stage } from '../game/story'
 import { fightMoth } from '../game/script'
@@ -98,6 +99,10 @@ function StoryTools() {
 
 export function DevPanel() {
   const dev = useDev()
+  const [tools, setTools] = useState(false)
+  useEffect(() => {
+    if (!dev.interactions) setTools(false)
+  }, [dev.interactions])
   const sceneId = useGame((s) => s.sceneId)
   const area = useGame((s) => s.area)
   const teleports: [string, number, number][] =
@@ -126,8 +131,12 @@ export function DevPanel() {
     const body = getBody('player')
     if (body) placeBody(body, x, z)
   }
-  return (
-    <aside className="dev" aria-label="Developer tools">
+  const inspector = dev.interactions && !tools
+  const controls = (
+    <aside className={dev.interactions ? 'dev inspect-tools' : 'dev'} aria-label="Developer tools" hidden={inspector}>
+      {dev.interactions && (
+        <button className="dev-btn wide" onClick={() => setTools(false)}>← Interaction inspector</button>
+      )}
       <header>
         <h2>Developer</h2>
         <button className="close" onClick={() => dev.toggle('open')} aria-label="Close developer tools">
@@ -158,6 +167,7 @@ export function DevPanel() {
 
       <section>
         <h3>Views</h3>
+        <Check k="interactions" label="Interaction inspector" />
         {VIEWS.map(([k, label]) => (
           <Check key={k} k={k} label={label} />
         ))}
@@ -234,5 +244,11 @@ export function DevPanel() {
         <div>sim time {runtime.time.toFixed(2)} s</div>
       </section>
     </aside>
+  )
+  return (
+    <>
+      {controls}
+      {dev.interactions && <InteractionInspector tools={tools} showTools={() => setTools(true)} />}
+    </>
   )
 }
