@@ -11,6 +11,7 @@ import { findFocus, interactables, NPC_TALK, registerInteractable, unregisterInt
 import { useBattle } from '../game/battle'
 import { useStory } from '../game/story'
 import { runtime, useGame } from '../game/state'
+import { focusTrace, useDev } from '../game/dev'
 import type { Dir, NpcDef } from '../game/world/layout'
 import { exitAt } from '../game/world/scenes'
 import { enteringCottage, leavingCottage } from '../game/world/interiors'
@@ -118,8 +119,12 @@ export function Player() {
 
   useFrame(() => {
     const dt = runtime.dt
-    if (dt === 0) return // frozen
     const game = useGame.getState()
+    const dev = useDev.getState()
+    const trace = dev.open && dev.interactions ? focusTrace : undefined
+    // Keep the last check when frozen, but never carry it through a door or a menu.
+    if (trace && (dt || game.destination || game.areaTarget || game.menuOpen || game.inventoryOpen)) trace.checks.length = 0
+    if (dt === 0) return // frozen
 
     if (runtime.forceFacing) {
       state.facing = runtime.forceFacing
@@ -205,7 +210,7 @@ export function Player() {
       return
     }
     const [fx, fz] = DIR_VEC[state.facing]
-    const focus = uiOpen ? null : findFocus(body.x, body.z, fx, fz)
+    const focus = uiOpen ? null : findFocus(body.x, body.z, fx, fz, trace)
     runtime.focusId = focus?.id ?? null
     game.setPrompt(focus ? { kind: focus.kind, name: focus.name, verb: focus.verb } : null)
     if (focus && consumePress('interact')) {

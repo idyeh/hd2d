@@ -100,25 +100,56 @@ export const NPC_TALK: Record<string, (ctx: TalkContext) => Conversation> = {
   brann: brannTalk,
 }
 
+export const MIN_FACING = 0.2
+export const FACING_WEIGHT = 0.5
+
+export interface FocusCheck {
+  target: Interactable
+  distance: number
+  facing: number
+  score: number | null
+  reason: 'range' | 'facing' | 'higher' | 'tie' | 'selected'
+}
+
+export interface FocusTrace {
+  fx: number
+  fz: number
+  checks: FocusCheck[]
+}
 
 /**
  * Best interactable for the player: in reach and roughly in front of them.
- * Returns null if nothing qualifies.
+ * The optional developer trace records this same pass, including rejected targets.
  */
-export function findFocus(px: number, pz: number, fx: number, fz: number): Interactable | null {
+export function findFocus(px: number, pz: number, fx: number, fz: number, trace?: FocusTrace): Interactable | null {
+  if (trace) {
+    trace.fx = fx
+    trace.fz = fz
+    trace.checks.length = 0
+  }
   let best: Interactable | null = null
   let bestScore = Infinity
   for (const it of areaInteractables()) {
     const dx = it.pos.x - px
     const dz = it.pos.z - pz
     const d = Math.hypot(dx, dz)
-    if (d > it.reach) continue
+    const tooFar = d > it.reach
+    if (tooFar && !trace) continue
     const facing = d > 1e-3 ? (dx * fx + dz * fz) / d : 1
-    if (facing < 0.2) continue
-    const score = d - facing * 0.5
+    if (tooFar || facing < MIN_FACING) {
+      trace?.checks.push({ target: it, distance: d, facing, score: null, reason: tooFar ? 'range' : 'facing' })
+      continue
+    }
+    const score = d - facing * FACING_WEIGHT
+    trace?.checks.push({ target: it, distance: d, facing, score, reason: 'higher' })
     if (score < bestScore) {
       bestScore = score
       best = it
+    }
+  }
+  if (trace && best) {
+    for (const check of trace.checks) {
+      if (check.score === bestScore) check.reason = check.target === best ? 'selected' : 'tie'
     }
   }
   return best
